@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Check-in de Saúde & Triagem Operacional — Rem Wind</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Signature Pad -->
+  <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+  <style>
+    .glass-card {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans antialiased flex flex-col items-center p-3 sm:p-6">
+
+  <!-- Container Principal -->
+  <div class="w-full max-w-2xl">
+    
+    <!-- Topo / Identidade Visual -->
+    <header class="text-center mb-6">
+      <div class="inline-flex items-center justify-center w-14 h-14 bg-blue-600 text-white rounded-2xl shadow-lg shadow-blue-500/30 mb-3">
+        <i data-lucide="shield-check" class="w-8 h-8"></i>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Check-in de Saúde a Bordo</h1>
+      <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">Unidade Rem Wind — CMM Offshore & Petrobras</p>
+      
+      <!-- Barra de Progresso Visual -->
+      <div class="w-full bg-slate-200 h-2 rounded-full mt-4 overflow-hidden">
+        <div id="progress-bar" class="bg-blue-600 h-full w-1/2 transition-all duration-500 ease-out"></div>
+      </div>
+    </header>
+
+    <!-- ETAPA 1: Formulário de Chegada (ISOS 05.2024) -->
+    <div id="etapa-chegada" class="glass-card rounded-2xl p-5 sm:p-8 space-y-6">
+      
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold text-blue-600 tracking-wider uppercase bg-blue-50 px-2.5 py-1 rounded-md">Etapa 1 de 2</span>
+        <h2 class="text-xl font-bold text-slate-900 mt-2">Identificação do Trabalhador</h2>
+        <p class="text-xs text-slate-500">Preencha seus dados para registro no ambulatório.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Nome Completo *</label>
+          <input type="text" id="nome" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 text-sm font-medium transition" placeholder="Digite seu nome completo">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Função / Cargo *</label>
+          <input type="text" id="funcao" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 text-sm font-medium transition" placeholder="Ex: Caldeireiro, Alpinista, etc.">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Empresa *</label>
+          <input type="text" id="empresa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 text-sm font-medium transition" placeholder="Ex: CMM Offshore, Subsea, etc.">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Data do Embarque *</label>
+          <input type="date" id="data_embarque" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 text-sm font-medium transition">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Unidade</label>
+          <input type="text" id="unidade" value="Rem Wind – CMM Offshore" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 text-sm font-medium cursor-not-allowed">
+        </div>
+      </div>
+
+      <!-- Contato de Emergência -->
+      <div class="border-t border-slate-100 pt-4">
+        <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <i data-lucide="phone-call" class="w-4 h-4 text-blue-600"></i> Em caso de Acidente / Emergência Contactar:
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nome do Contato *</label>
+            <input type="text" id="contato_emergencia" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-blue-500/20" placeholder="Nome">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Grau de Parentesco *</label>
+            <input type="text" id="parentesco" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-blue-500/20" placeholder="Ex: Esposa, Mãe">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Telefone (com DDD) *</label>
+            <input type="tel" id="telefone" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-blue-500/20" placeholder="(22) 99999-9999">
+          </div>
+        </div>
+      </div>
+
+      <!-- Questionário Médico ISOS 05.2024 -->
+      <div class="border-t border-slate-100 pt-4 space-y-4">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="heart-pulse" class="w-4 h-4 text-rose-500"></i> Avaliação Médica de Chegada
+        </h3>
+
+        <!-- Q1 -->
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+          <p class="text-xs sm:text-sm font-semibold text-slate-800">1. Esteve envolvido em algum tipo de intervenção médica ou odontológica durante o período de folga?</p>
+          <div class="flex gap-4 mt-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"><input type="radio" name="q1" value="NÃO" checked onchange="toggleDet('q1_det_box', false)" class="text-blue-600"> Não</label>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"><input type="radio" name="q1" value="SIM" onchange="toggleDet('q1_det_box', true)" class="text-blue-600"> Sim</label>
+          </div>
+          <div id="q1_det_box" class="hidden mt-2"><input type="text" id="q1_det" placeholder="Especifique o procedimento realizado" class="w-full px-3 py-1.5 text-xs border border-amber-200 bg-amber-50 rounded-lg"></div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+          <p class="text-xs sm:text-sm font-semibold text-slate-800">2. Está fazendo uso e/ou trazendo algum medicamento a bordo?</p>
+          <div class="flex gap-4 mt-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"><input type="radio" name="q2" value="NÃO" checked onchange="toggleDet('q2_det_box', false)" class="text-blue-600"> Não</label>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"><input type="radio" name="q2" value="SIM" onchange="toggleDet('q2_det_box', true)" class="text-blue-600"> Sim</label>
+          </div>
+          <div id="q2_det_box" class="hidden mt-2"><input type="text" id="q2_det" placeholder="Descreva o medicamento e motivo" class="w-full px-3 py-1.5 text-xs border border-amber-200 bg-amber-50 rounded-lg"></div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+          <p class="text-xs sm:text-sm font-semibold text-slate-800">3. Faz uso de medicamento controlado?</p>
+          <div class="flex gap-4 mt-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"><input type="radio" name="q3" value="NÃO" checked onchange="toggleDet('q3_det_box', false)" class="text-blue-600"> Não</label>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"><input type="radio" name="q3" value="SIM" onchange="toggleDet('q3_det_box', true)" class="text-blue-600"> Sim</label>
+          </div>
+          <div id="q3_det_box" class="hidden mt-2 space-y-2">
+            <input type="text" id="q3_det" placeholder="Medicamento e dosagem" class="w-full px-3 py-1.5 text-xs border border-amber-200 bg-amber-50 rounded-lg">
+            <div class="flex items-center gap-3 text-xs bg-amber-50/70 p-2 rounded-lg">
+              <span>3.1 Está portando a receita médica?</span>
+              <label><input type="radio" name="q3_1" value="SIM" checked> Sim</label>
+              <label><input type="radio" name="q3_1" value="NÃO"> Não</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+          <p class="text-xs sm:text-sm font-semibold text-slate-800">4. Faz uso de medicamento de uso contínuo (pressão, diabetes, etc.)?</p>
+          <div class="flex gap-4 mt-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"><input type="radio" name="q4" value="NÃO" checked onchange="toggleDet('q4_det_box', false)" class="text-blue-600"> Não</label>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"><input type="radio" name="q4" value="SIM" onchange="toggleDet('q4_det_box', true)" class="text-blue-600"> Sim</label>
+          </div>
+          <div id="q4_det_box" class="hidden mt-2"><input type="text" id="q4_det" placeholder="Descreva o medicamento" class="w-full px-3 py-1.5 text-xs border border-amber-200 bg-amber-50 rounded-lg"></div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+          <p class="text-xs sm:text-sm font-semibold text-slate-800">5. Possui a quantidade de medicamentos suficiente para todo o período de embarque, considerando possíveis prorrogações?</p>
+          <div class="flex gap-4 mt-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"><input type="radio" name="q5" value="SIM" checked class="text-blue-600"> Sim</label>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"><input type="radio" name="q5" value="NÃO" class="text-blue-600"> Não</label>
+          </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+          <p class="text-xs sm:text-sm font-semibold text-slate-800">6. Possui algum tipo de alergia (remédios, alimentos, picada etc.)?</p>
+          <div class="flex gap-4 mt-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"><input type="radio" name="q6" value="NÃO" checked onchange="toggleDet('q6_det_box', false)" class="text-blue-600"> Não</label>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"><input type="radio" name="q6" value="SIM" onchange="toggleDet('q6_det_box', true)" class="text-blue-600"> Sim</label>
+          </div>
+          <div id="q6_det_box" class="hidden mt-2"><input type="text" id="q6_det" placeholder="Especifique a alergia" class="w-full px-3 py-1.5 text-xs border border-amber-200 bg-amber-50 rounded-lg"></div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+          <p class="text-xs sm:text-sm font-semibold text-slate-800">7. Permite todo tipo de tratamento médico necessário para atendimento de urgência ou emergência médica a bordo?</p>
+          <div class="flex gap-4 mt-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"><input type="radio" name="q7" value="SIM" checked class="text-blue-600"> Sim</label>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"><input type="radio" name="q7" value="NÃO" class="text-rose-600"> Não</label>
+          </div>
+        </div>
+
+        <!-- Q8 Termo -->
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" id="q8_check" checked class="mt-0.5 rounded text-blue-600">
+            <span class="text-xs text-slate-600 leading-relaxed font-medium">8. Confirmo que li e entendi minhas responsabilidades das informações declaradas acima e garanto que são verdadeiras.</span>
+          </label>
+        </div>
+
+        <!-- Assinatura Touch -->
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-bold text-slate-700 uppercase">Assinatura na Tela *</label>
+            <button type="button" onclick="clearSignature()" class="text-[11px] text-blue-600 hover:underline">Limpar</button>
+          </div>
+          <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+            <canvas id="signature-pad" class="w-full h-24 touch-none"></canvas>
+          </div>
+        </div>
+
+        <!-- Pergunta Gatilho Crucial -->
+        <div class="p-4 rounded-xl border-2 border-blue-500 bg-blue-50/50 mt-4">
+          <div class="flex items-start gap-3">
+            <div class="p-2 bg-blue-600 text-white rounded-lg"><i data-lucide="alert-triangle" class="w-5 h-5"></i></div>
+            <div class="flex-1">
+              <h4 class="text-sm font-bold text-slate-900">Atividade Crítica a Bordo</h4>
+              <p class="text-xs text-slate-600 mt-0.5">Irá realizar atividade crítica de <b>acesso por corda, trabalho em altura ou espaço confinado</b>?</p>
+              
+              <div class="flex gap-4 mt-3">
+                <label class="inline-flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold cursor-pointer hover:border-slate-300">
+                  <input type="radio" name="vai_critica" value="NAO" checked onchange="toggleCritica(false)"> Não (Finalizar Check-in)
+                </label>
+                <label class="inline-flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-blue-300 text-xs font-semibold text-blue-700 cursor-pointer hover:border-blue-400">
+                  <input type="radio" name="vai_critica" value="SIM" onchange="toggleCritica(true)"> Sim (Preencher Triagem)
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Botão Ação Etapa 1 -->
+      <div class="pt-2">
+        <button id="btn-etapa-1" onclick="processarEtapa1()" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <span>Concluir Check-in</span>
+          <i data-lucide="check-circle" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ETAPA 2: Ficha de Triagem Atividade Crítica (PE-1PBR-00204) -->
+    <div id="etapa-triagem" class="hidden glass-card rounded-2xl p-5 sm:p-8 space-y-6">
+      
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold text-amber-600 tracking-wider uppercase bg-amber-50 px-2.5 py-1 rounded-md">Etapa 2 de 2</span>
+        <h2 class="text-xl font-bold text-slate-900 mt-2">Triagem de Atividade Crítica (Petrobras)</h2>
+        <p class="text-xs text-slate-500">Dados aproveitados da etapa anterior. Preencha apenas os complementos operacionais.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">CPF ou Matrícula *</label>
+          <input type="text" id="cpf_matricula" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:ring-2 focus:ring-blue-500/20" placeholder="000.000.000-00">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Vínculo de Trabalho *</label>
+          <select id="vinculo" onchange="toggleLotacao()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white">
+            <option value="PRESTADOR">Prestador de Serviço (Empresa)</option>
+            <option value="PETROBRAS">Empregado Petrobras</option>
+          </select>
+        </div>
+
+        <div id="lotacao_box" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Lotação (Petrobras)</label>
+          <input type="text" id="lotacao" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" placeholder="Ex: UO-BS/ENG">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Local da Atividade a Realizar *</label>
+          <input type="text" id="local_atividade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" placeholder="Ex: Tanque de Carga, Mastro, Convés">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Período da Atividade *</label>
+          <input type="text" id="periodo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" placeholder="Ex: 27/11 a 11/12">
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Modalidade Crítica *</label>
+          <div class="grid grid-cols-2 gap-3 mt-1">
+            <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-xl bg-slate-50 cursor-pointer">
+              <input type="checkbox" id="tipo_altura" checked class="rounded text-blue-600">
+              <span class="text-xs font-bold text-slate-800">Trabalho em Altura / Corda</span>
+            </label>
+            <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-xl bg-slate-50 cursor-pointer">
+              <input type="checkbox" id="tipo_confinado" class="rounded text-blue-600">
+              <span class="text-xs font-bold text-slate-800">Espaço Confinado</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Informações Adicionais da Atividade</label>
+          <input type="text" id="info_adicionais_ativ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" placeholder="Ex: Acesso por corda para inspeção de pintura">
+        </div>
+      </div>
+
+      <!-- Anamnese Crítica -->
+      <div class="border-t border-slate-100 pt-4 space-y-4">
+        <h3 class="text-sm font-bold text-slate-900">Questionário Pré-Atividade (Anamnese)</h3>
+
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+          <p class="text-xs font-semibold text-slate-800 leading-snug">1 - Relata nos últimos dias/recentemente alguma questão de saúde que possa prejudicar sua capacidade (jejum, tontura, dor no peito, falta de ar, febre, etc.)?</p>
+          <div class="flex gap-4 mt-2">
+            <label class="text-xs font-medium cursor-pointer"><input type="radio" name="triagem_q1" value="NAO" checked> Não</label>
+            <label class="text-xs font-medium cursor-pointer"><input type="radio" name="triagem_q1" value="SIM"> Sim</label>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+          <p class="text-xs font-semibold text-slate-800">2 - Relata ter medo de estar em locais fechados? (Aplicável a Espaço Confinado)</p>
+          <div class="flex gap-4 mt-2">
+            <label class="text-xs font-medium cursor-pointer"><input type="radio" name="medo_fechado" value="NAO" checked> Não</label>
+            <label class="text-xs font-medium cursor-pointer"><input type="radio" name="medo_fechado" value="SIM"> Sim</label>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+          <p class="text-xs font-semibold text-slate-800">3 - Relata ter medo de altura? (Aplicável a Trabalho em Altura)</p>
+          <div class="flex gap-4 mt-2">
+            <label class="text-xs font-medium cursor-pointer"><input type="radio" name="medo_altura" value="NAO" checked> Não</label>
+            <label class="text-xs font-medium cursor-pointer"><input type="radio" name="medo_altura" value="SIM"> Sim</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botões Etapa 2 -->
+      <div class="flex gap-3 pt-2">
+        <button type="button" onclick="voltarEtapa1()" class="w-1/3 py-3 border border-slate-200 font-bold text-slate-700 rounded-xl hover:bg-slate-50 transition">Voltar</button>
+        <button type="button" onclick="submeterFormulario()" class="w-2/3 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <span>Concluir e Enviar Ficha</span>
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- TELA DE SUCESSO -->
+    <div id="tela-sucesso" class="hidden glass-card rounded-2xl p-8 text-center space-y-4">
+      <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-2">
+        <i data-lucide="check" class="w-8 h-8"></i>
+      </div>
+      <h2 class="text-2xl font-bold text-slate-900">Check-in Concluído com Sucesso!</h2>
+      <p class="text-sm text-slate-600 max-w-md mx-auto" id="msg-sucesso">Sua ficha foi salva e transmitida diretamente para o ambulatório.</p>
+      <div class="pt-4">
+        <button onclick="location.reload()" class="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl transition">Novo Preenchimento</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // Canvas de Assinatura
+    const canvas = document.getElementById('signature-pad');
+    const signaturePad = new SignaturePad(canvas, {
+      backgroundColor: 'rgba(255, 255, 255, 0)',
+      penColor: '#0f172a'
+    });
+
+    function resizeCanvas() {
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      canvas.width = canvas.offsetWidth * ratio;
+      canvas.height = canvas.offsetHeight * ratio;
+      canvas.getContext("2d").scale(ratio, ratio);
+      signaturePad.clear();
+    }
+    window.addEventListener("resize", resizeCanvas);
+    setTimeout(resizeCanvas, 200);
+
+    function clearSignature() {
+      signaturePad.clear();
+    }
+
+    function toggleDet(id, show) {
+      document.getElementById(id).classList.toggle('hidden', !show);
+    }
+
+    function toggleLotacao() {
+      const v = document.getElementById('vinculo').value;
+      document.getElementById('lotacao_box').classList.toggle('hidden', v !== 'PETROBRAS');
+    }
+
+    function toggleCritica(vai) {
+      const btn = document.getElementById('btn-etapa-1');
+      if (vai) {
+        btn.innerHTML = `<span>Avançar para Triagem Crítica</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+      } else {
+        btn.innerHTML = `<span>Concluir Check-in</span> <i data-lucide="check-circle" class="w-4 h-4"></i>`;
+      }
+      lucide.createIcons();
+    }
+
+    function processarEtapa1() {
+      const nome = document.getElementById('nome').value.trim();
+      const funcao = document.getElementById('funcao').value.trim();
+      const empresa = document.getElementById('empresa').value.trim();
+      const dataEmbarque = document.getElementById('data_embarque').value;
+
+      if (!nome || !funcao || !empresa || !dataEmbarque) {
+        alert("Por favor, preencha todos os campos obrigatórios de identificação (Nome, Função, Empresa e Data).");
+        return;
+      }
+
+      if (signaturePad.isEmpty()) {
+        alert("Por favor, assine na tela antes de continuar.");
+        return;
+      }
+
+      const vaiCritica = document.querySelector('input[name="vai_critica"]:checked').value === "SIM";
+
+      if (vaiCritica) {
+        // Transiciona para etapa 2
+        document.getElementById('etapa-chegada').classList.add('hidden');
+        document.getElementById('etapa-triagem').classList.remove('hidden');
+        document.getElementById('progress-bar').style.width = '100%';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        // Envia direto
+        submeterFormulario(false);
+      }
+    }
+
+    function voltarEtapa1() {
+      document.getElementById('etapa-triagem').classList.add('hidden');
+      document.getElementById('etapa-chegada').classList.remove('hidden');
+      document.getElementById('progress-bar').style.width = '50%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function submeterFormulario(incluiCritica = true) {
+      const vaiCritica = incluiCritica && document.querySelector('input[name="vai_critica"]:checked').value === "SIM";
+
+      const payload = {
+        nome: document.getElementById('nome').value.trim(),
+        funcao: document.getElementById('funcao').value.trim(),
+        empresa: document.getElementById('empresa').value.trim(),
+        data_embarque: document.getElementById('data_embarque').value,
+        unidade: "Rem Wind – CMM Offshore",
+        contato_emergencia: document.getElementById('contato_emergencia').value.trim(),
+        parentesco: document.getElementById('parentesco').value.trim(),
+        telefone: document.getElementById('telefone').value.trim(),
+        
+        q1: document.querySelector('input[name="q1"]:checked').value,
+        q1_det: document.getElementById('q1_det').value.trim(),
+        q2: document.querySelector('input[name="q2"]:checked').value,
+        q2_det: document.getElementById('q2_det').value.trim(),
+        q3: document.querySelector('input[name="q3"]:checked').value,
+        q3_det: document.getElementById('q3_det').value.trim(),
+        q3_1: document.querySelector('input[name="q3_1"]:checked') ? document.querySelector('input[name="q3_1"]:checked').value : 'N/A',
+        q4: document.querySelector('input[name="q4"]:checked').value,
+        q4_det: document.getElementById('q4_det').value.trim(),
+        q5: document.querySelector('input[name="q5"]:checked').value,
+        q6: document.querySelector('input[name="q6"]:checked').value,
+        q6_det: document.getElementById('q6_det').value.trim(),
+        q7: document.querySelector('input[name="q7"]:checked').value,
+        q8: document.getElementById('q8_check').checked ? "SIM" : "NÃO",
+        assinatura_base64: signaturePad.toDataURL(),
+
+        atividade_critica: vaiCritica
+      };
+
+      if (vaiCritica) {
+        let tipoAtiv = [];
+        if (document.getElementById('tipo_altura').checked) tipoAtiv.push("ALTURA");
+        if (document.getElementById('tipo_confinado').checked) tipoAtiv.push("CONFINADO");
+
+        payload.cpf_matricula = document.getElementById('cpf_matricula').value.trim();
+        payload.vinculo = document.getElementById('vinculo').value;
+        payload.lotacao = document.getElementById('lotacao').value.trim();
+        payload.local_atividade = document.getElementById('local_atividade').value.trim();
+        payload.periodo = document.getElementById('periodo').value.trim();
+        payload.tipo_atividade = tipoAtiv.join(" / ");
+        payload.info_adicionais_ativ = document.getElementById('info_adicionais_ativ').value.trim();
+        
+        const triagemQ1 = document.querySelector('input[name="triagem_q1"]:checked').value;
+        payload.triagem_q1_obs = triagemQ1 === "SIM" ? "Não (   ) Sim ( X )" : "Não ( X ) Sim (   )";
+        payload.triagem_info_adic = "";
+        payload.medo_fechado = document.querySelector('input[name="medo_fechado"]:checked').value;
+        payload.medo_altura = document.querySelector('input[name="medo_altura"]:checked').value;
+      }
+
+      try {
+        const resp = await fetch('/api/submeter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const resData = await resp.json();
+        if (resData.status === "success") {
+          localStorage.removeItem('triagem_rascunho_offline');
+          document.getElementById('etapa-chegada').classList.add('hidden');
+          document.getElementById('etapa-triagem').classList.add('hidden');
+          document.getElementById('tela-sucesso').classList.remove('hidden');
+          
+          let textoMsg = `O documento de Chegada foi gerado em Chegada/${resData.chegada_pdf}.`;
+          if (resData.triagem_pdf) {
+            textoMsg += ` E a Ficha de Triagem editável foi salva em Triagem/${resData.triagem_pdf}.`;
+          }
+          document.getElementById('msg-sucesso').innerText = textoMsg;
+        } else {
+          salvarRascunhoOffline(payload);
+          alert("O servidor reportou um erro: " + resData.erro + "\n\nSua ficha foi salva com segurança no aparelho!");
+        }
+      } catch (err) {
+        salvarRascunhoOffline(payload);
+        alert("Sem conexão com o servidor local no momento!\n\nFIQUE TRANQUILO: Sua ficha foi salva no seu aparelho e não será perdida. Assim que restabelecida a rede, você poderá sincronizá-la com 1 clique.");
+        mostrarAvisoOffline();
+      }
+    }
+
+    function salvarRascunhoOffline(dados) {
+      try {
+        localStorage.setItem('triagem_rascunho_offline', JSON.stringify({
+          data_hora: new Date().toLocaleString('pt-BR'),
+          dados: dados
+        }));
+      } catch (e) {
+        console.error("Falha ao salvar no localStorage", e);
+      }
+    }
+
+    function mostrarAvisoOffline() {
+      let banner = document.getElementById('banner-offline');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'banner-offline';
+        banner.className = "mb-4 p-4 bg-amber-50 border-l-4 border-amber-500 rounded-r-xl shadow-md flex items-center justify-between";
+        banner.innerHTML = `
+          <div class="flex items-center space-x-3">
+            <span class="text-2xl">💾</span>
+            <div>
+              <p class="font-bold text-amber-900 text-sm">Ficha Salva no Dispositivo</p>
+              <p class="text-xs text-amber-700">Seus dados estão protegidos. Clique em Reenviar quando houver conexão.</p>
+            </div>
+          </div>
+          <button onclick="submeterFormulario()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-lg shadow transition">
+            Reenviar Ficha
+          </button>
+        `;
+        const container = document.querySelector('.max-w-2xl');
+        if (container) container.insertBefore(banner, container.children[1]);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const salvo = localStorage.getItem('triagem_rascunho_offline');
+      if (salvo) {
+        mostrarAvisoOffline();
+      }
+    });
+  </script>
+</body>
+</html>
